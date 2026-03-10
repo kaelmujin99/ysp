@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YSP | Home</title>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        html, body { height: 100%; margin: 0; }
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background: #fafafa; color: #0f172a; display: flex; flex-direction: column; overflow-x: hidden; }
+        main { flex: 1 0 auto; }
+        footer { flex-shrink: 0; }
+        .orb { position: absolute; width: 600px; height: 600px; border-radius: 50%; filter: blur(100px); z-index: -1; opacity: 0.15; animation: float 15s infinite alternate; }
+        .orb-orange { background: #f97316; top: -100px; right: -100px; }
+        .orb-blue { background: #0f172a; bottom: -100px; left: -100px; animation-delay: -5s; }
+        @keyframes float { 0% { transform: translate(0, 0); } 100% { transform: translate(60px, 120px); } }
+        .glass-nav { background: rgba(255, 255, 255, 0.9); backdrop-filter: blur(12px); border-bottom: 1px solid rgba(0,0,0,0.05); }
+        .login-input { background: #f8fafc; border: 2px solid #e2e8f0; border-radius: 1rem; padding: 0.8rem 1.25rem; width: 100%; transition: 0.3s; font-weight: 500; font-size: 13px; }
+        .login-input:focus { border-color: #f97316; outline: none; background: white; box-shadow: 0 10px 20px rgba(249, 115, 22, 0.1); }
+        .reveal { opacity: 0; transform: translateY(40px); transition: all 1s ease-out; }
+        .reveal.active { opacity: 1; transform: translateY(0); }
+        .membership-bg { background-image: linear-gradient(rgba(255,255,255,0.92), rgba(255,255,255,0.92)), url('membership.jpg'); background-size: cover; background-position: center; }
+        .role-btn { flex: 1; padding: 0.6rem; font-size: 9px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.1em; border-radius: 0.75rem; transition: 0.3s; border: 2px solid #e2e8f0; color: #64748b; background: white; }
+        .role-btn.active { background: #0f172a; color: white; border-color: #0f172a; }
+    </style>
+</head>
+<body>
+    <div class="orb orb-orange"></div>
+    <div class="orb orb-blue"></div>
+
+    <nav class="fixed top-0 left-0 w-full z-[100] glass-nav h-20 flex items-center px-8">
+        <div class="max-w-7xl mx-auto w-full flex justify-between items-center">
+            <a href="index.html" class="flex items-center gap-3">
+                <img src="ysp.jpg" alt="YSP Logo" class="h-10">
+                <h1 class="text-xl font-black italic uppercase tracking-tighter text-slate-900">YSP</h1>
+            </a>
+            <div class="hidden lg:flex gap-8 uppercase text-[10px] font-black tracking-[0.2em]">
+                <a href="index.html" class="text-orange-500">Home</a>
+                <a href="programs.html" class="text-slate-400 hover:text-orange-500 transition">Programs</a>
+                <a href="membership.html" class="text-slate-400 hover:text-orange-500 transition">Membership</a>
+                <a href="volunteer.html" class="text-slate-400 hover:text-orange-500 transition">Volunteer</a>
+                <a href="contact.html" class="text-slate-400 hover:text-orange-500 transition">Contact</a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="pt-40 pb-24 px-8 max-w-7xl mx-auto grid lg:grid-cols-2 gap-12 items-center reveal">
+        <div>
+            <span class="text-orange-500 font-black uppercase text-[10px] tracking-[0.5em] mb-4 block italic">Living for the sake of others</span>
+            <h2 class="text-6xl md:text-8xl font-black text-slate-900 leading-[0.85] mb-8 tracking-tighter uppercase">Empower <br>The <br><span class="text-orange-500 italic">Future.</span></h2>
+            <p class="text-slate-500 text-lg mb-12 font-medium leading-relaxed max-w-md">Youth and Students for Peace (YSP) transforms the world through character education and service projects.</p>
+            <a href="membership.html" class="inline-block bg-[#0f172a] text-white font-black px-10 py-5 rounded-2xl hover:bg-orange-500 transition-all duration-500 uppercase tracking-widest text-[11px] shadow-2xl">Join the Movement</a>
+        </div>
+
+        <div class="membership-bg p-8 md:p-12 rounded-[3rem] shadow-[0_50px_100px_-20px_rgba(0,0,0,0.08)] border border-white relative overflow-hidden">
+            <div class="relative z-10">
+                <h3 class="text-2xl font-black uppercase italic tracking-tighter text-slate-900 mb-2">Portal <span class="text-orange-500">Login</span></h3>
+                <p class="text-slate-400 text-[10px] font-bold uppercase tracking-widest mb-6">Access your account and activities</p>
+                
+                <div class="flex gap-2 mb-6">
+                    <button type="button" class="role-btn active" onclick="setRole('member', this)">Member</button>
+                    <button type="button" class="role-btn" onclick="setRole('leader', this)">Leader</button>
+                    <button type="button" class="role-btn" onclick="setRole('admin', this)">Admin</button>
+                </div>
+
+                <form id="portalLogin" class="space-y-4">
+                    <input type="text" id="userInput" placeholder="Email" class="login-input" required>
+                    <input type="password" id="passInput" placeholder="Password" class="login-input" required>
+                    <button type="submit" id="submitBtn" class="w-full bg-[#0f172a] text-white font-black py-4 rounded-2xl hover:bg-orange-500 transition-all duration-500 uppercase tracking-widest text-[11px] shadow-lg mt-2">
+                        Verify Identity
+                    </button>
+                    <div class="text-center pt-4">
+                        <a href="membership.html" class="text-[9px] font-black uppercase text-slate-400 hover:text-orange-500 transition">Don't have an account? Apply here</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </main>
+
+    <footer class="bg-[#0f172a] text-white w-full border-t border-white/5">
+        <div class="max-w-7xl mx-auto px-8 py-16">
+            <div class="flex flex-col md:flex-row justify-between items-center pb-10 border-b border-white/5 gap-8">
+                <div class="flex flex-col items-center md:items-start gap-4">
+                    <div class="flex items-center gap-3">
+                        <img src="ysp.jpg" class="h-8 brightness-200">
+                        <h1 class="text-xl font-black italic uppercase tracking-tighter">YSP</h1>
+                    </div>
+                    <p class="text-[9px] font-bold uppercase tracking-widest text-slate-500 italic">Living for the sake of others</p>
+                </div>
+                <div class="flex flex-wrap justify-center gap-6 md:gap-10">
+                    <a href="index.html" class="text-[10px] font-black uppercase tracking-widest text-slate-400 hover:text-orange-500">Home</a>
+                    <a href="programs.html" class="text-[10px] font-black uppercase tracking-widest text-slate-400 hover:text-orange-500">Programs</a>
+                    <a href="membership.html" class="text-[10px] font-black uppercase tracking-widest text-slate-400 hover:text-orange-500">Membership</a>
+                    <a href="volunteer.html" class="text-[10px] font-black uppercase tracking-widest text-slate-400 hover:text-orange-500">Volunteer</a>
+                    <a href="contact.html" class="text-[10px] font-black uppercase tracking-widest text-slate-400 hover:text-orange-500">Contact</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // MIGO - GI-UPDATE NA NAKO ANG URL GIKAN SA IMONG SCREENSHOT
+        const SUPABASE_URL = 'https://kbluxpqsbvwlgxvqemlw.supabase.co';
+        const SUPABASE_KEY = 'sb_publishable_g5QhE40LzsFQspTN7jSIIw_wy62ZnRN';
+        const _supabase = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+        let selectedRole = 'member';
+
+        window.onload = () => document.querySelector('.reveal').classList.add('active');
+
+        function setRole(role, btn) {
+            selectedRole = role;
+            document.querySelectorAll('.role-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+        }
+
+        document.getElementById('portalLogin').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const btn = document.getElementById('submitBtn');
+            const emailInput = document.getElementById('userInput').value.trim();
+            const passInput = document.getElementById('passInput').value.trim();
+
+            btn.innerHTML = "VERIFYING " + selectedRole.toUpperCase() + "...";
+            btn.disabled = true;
+
+            try {
+                const { data, error } = await _supabase
+                    .from('users')
+                    .select('*')
+                    .eq('email', emailInput)
+                    .eq('password', passInput)
+                    .eq('role', selectedRole)
+                    .single();
+
+                if (error || !data) {
+                    alert("Opps! Basin wala pa nimo ma-RUN ang SQL didto sa Supabase, o sayop ang imong Email/Password/Role.");
+                    btn.innerHTML = "Verify Identity";
+                    btn.disabled = false;
+                    return;
+                }
+
+                localStorage.setItem('ysp_current_user', JSON.stringify(data));
+                
+                // Redirection Logic
+                if(selectedRole === 'admin') {
+                    window.location.href = 'admin-management.html';
+                } else if(selectedRole === 'leader') {
+                    window.location.href = 'leader-dashboard.html';
+                } else {
+                    window.location.href = 'member-dashboard.html';
+                }
+
+            } catch (err) {
+                console.error(err);
+                alert("Connection Error sa Supabase!");
+                btn.innerHTML = "Verify Identity";
+                btn.disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>

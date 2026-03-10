@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>YSP Programs | Active Activities</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+</head>
+<body class="bg-slate-50">
+    <nav class="bg-white px-8 py-4 border-b flex justify-between items-center sticky top-0 z-50">
+        <a href="index.html" class="font-black italic text-lg text-slate-900">YSP <span class="text-orange-500">PH</span></a>
+        <div class="flex gap-8">
+            <a href="index.html" class="text-[10px] font-black uppercase text-slate-400 hover:text-orange-500">Home</a>
+            <a href="programs.html" class="text-[10px] font-black uppercase text-orange-500">Programs</a>
+            <a href="membership.html" class="text-[10px] font-black uppercase text-slate-400">Membership</a>
+            <a href="volunteer.html" class="text-[10px] font-black uppercase text-slate-400">Volunteer</a>
+        </div>
+    </nav>
+
+    <section class="py-20 px-8 max-w-7xl mx-auto">
+        <h2 class="text-5xl font-black italic uppercase text-slate-900 mb-12">Our <span class="text-orange-500">Programs</span></h2>
+        <div id="programGallery" class="grid md:grid-cols-3 gap-10">
+            </div>
+    </section>
+
+    <script>
+        window.onload = () => {
+            const progs = JSON.parse(localStorage.getItem('ysp_programs')) || [];
+            document.getElementById('programGallery').innerHTML = progs.map((p, i) => `
+                <div class="bg-white rounded-[3rem] p-6 shadow-sm hover:shadow-xl transition cursor-pointer" onclick="location.href='program-details.html?id=${i}'">
+                    <img src="${p.image_url}" class="w-full h-64 rounded-[2.5rem] object-cover mb-6">
+                    <h4 class="text-xl font-black uppercase italic mb-2">${p.title}</h4>
+                    <p class="text-slate-400 text-sm line-clamp-3">${p.description}</p>
+                </div>
+            `).join('');
+        }
+    </script>
+</body>
+</html>

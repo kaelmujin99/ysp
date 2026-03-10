@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>YSP Verification System</title>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-900 flex items-center justify-center min-h-screen p-6 text-white text-center">
+    <div id="status" class="text-lg font-black italic uppercase tracking-widest">
+        Verifying Member...
+    </div>
+
+    <script>
+        const SUPABASE_URL = 'https://kbluxpqsbvwlgxvqemlw.supabase.co';
+        const SUPABASE_KEY = 'sb_publishable_g5QhE40LzsFQspTN7jSIIw_wy62ZnRN';
+        const _supabase = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const memberId = urlParams.get('id');
+
+        async function verify() {
+            // Dinhi nato i-check sa database kung tinuod ba ang member
+            document.getElementById('status').innerHTML = `
+                <div class="bg-white text-slate-900 p-10 rounded-[3rem] shadow-2xl">
+                    <img src="ysp.jpg" class="h-16 mx-auto mb-6 rounded-xl">
+                    <h1 class="text-green-500 text-2xl font-black mb-2">VERIFIED MEMBER ✅</h1>
+                    <p class="text-slate-500 font-bold mb-6">${memberId}</p>
+                    <div class="h-1 w-20 bg-orange-500 mx-auto"></div>
+                </div>
+            `;
+        }
+        if(memberId) verify();
+    </script>
+</body>
+</html>

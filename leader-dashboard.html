@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Leader Dashboard | YSP PH</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background: #0b0f1a; color: #cbd5e1; min-height: 100vh; }
+        .admin-card { background: #161b2c; border-radius: 2rem; padding: 2.5rem; border: 1px solid rgba(255,255,255,0.05); box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5); }
+        input, textarea { width: 100%; padding: 1rem 1.5rem; border-radius: 1rem; border: 1px solid #2d364d; background: #0b0f1a; color: white; font-size: 13px; outline: none; transition: 0.3s; }
+        input:focus, textarea:focus { border-color: #f97316; box-shadow: 0 0 0 4px rgba(249, 115, 22, 0.1); }
+        label { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.15em; color: #64748b; margin-bottom: 0.6rem; display: block; margin-left: 0.5rem; }
+        .btn-orange { background: #f97316; color: white; padding: 1rem; border-radius: 1rem; font-size: 11px; font-weight: 900; text-transform: uppercase; transition: 0.3s; width: 100%; }
+        .btn-orange:hover { background: #ea580c; transform: translateY(-2px); }
+        
+        /* New Styles for Image Upload */
+        .upload-zone { border: 2px dashed #2d364d; border-radius: 1rem; padding: 1.5rem; text-align: center; cursor: pointer; background: #0b0f1a; transition: 0.3s; }
+        .upload-zone:hover { border-color: #f97316; background: #111827; }
+        #imagePreview { width: 100%; max-height: 180px; object-fit: cover; border-radius: 0.75rem; display: none; margin-top: 10px; border: 1px solid rgba(255,255,255,0.1); }
+
+        table { width: 100%; border-spacing: 0 8px; border-collapse: separate; }
+        th { font-size: 10px; text-transform: uppercase; color: #64748b; padding: 12px; text-align: left; }
+        td { background: #0f172a; padding: 15px 12px; font-size: 12px; color: white; }
+        td:first-child { border-radius: 12px 0 0 12px; }
+        td:last-child { border-radius: 0 12px 12px 0; }
+        .status-badge { padding: 4px 10px; border-radius: 6px; font-size: 9px; font-weight: 800; text-transform: uppercase; }
+        .status-pending { background: #f59e0b20; color: #f59e0b; }
+    </style>
+</head>
+<body class="p-6 md:p-12">
+
+    <div class="max-w-6xl mx-auto">
+        <header class="flex justify-between items-center mb-12">
+            <div>
+                <h1 class="text-3xl font-black italic uppercase tracking-tighter text-white">Chapter <span class="text-orange-500">Leader</span></h1>
+                <p class="text-[10px] text-slate-500 font-bold uppercase tracking-[0.3em]">Request & Approval System</p>
+            </div>
+            <button onclick="logout()" class="px-8 py-3 bg-[#161b2c] border border-white/10 rounded-full text-[10px] font-black uppercase tracking-widest text-slate-400 hover:text-white transition">Logout</button>
+        </header>
+
+        <div class="grid lg:grid-cols-3 gap-8">
+            <div class="lg:col-span-2 admin-card">
+                <h2 class="text-sm font-black uppercase mb-8 text-orange-500 flex items-center gap-3">
+                    <span class="w-2 h-2 bg-orange-500 rounded-full"></span> Request New Program to Admin
+                </h2>
+                <div class="space-y-6">
+                    <div>
+                        <label>Program Title</label>
+                        <input type="text" id="progTitle" placeholder="e.g., Peace & Leadership Workshop">
+                    </div>
+
+                    <div>
+                        <label>Program Cover Photo</label>
+                        <div class="upload-zone" onclick="document.getElementById('fileInput').click()">
+                            <p id="uploadText" class="text-[10px] font-bold text-slate-500 uppercase">Click to upload banner</p>
+                            <img id="imagePreview">
+                            <input type="file" id="fileInput" class="hidden" accept="image/*" onchange="previewAndEncode(this)">
+                        </div>
+                        <input type="hidden" id="progImgData">
+                    </div>
+
+                    <div>
+                        <label>Brief Description</label>
+                        <textarea id="progDesc" rows="3" placeholder="Explain the purpose of this program..."></textarea>
+                    </div>
+                    <button onclick="requestProgram()" class="btn-orange italic">Submit Request to Admin</button>
+                </div>
+            </div>
+
+            <div class="space-y-6">
+                <div class="admin-card !p-8 border-l-4 border-l-orange-500">
+                    <p class="text-[10px] font-black text-slate-500 uppercase tracking-widest">Active Members</p>
+                    <h3 id="memberCount" class="text-3xl font-black text-white">0</h3>
+                </div>
+                <div class="admin-card !p-8">
+                    <h2 class="text-sm font-black uppercase mb-6 text-white">Activity Logs</h2>
+                    <div id="logContainer" class="space-y-3 max-h-[200px] overflow-y-auto pr-2 text-[11px]"></div>
+                </div>
+            </div>
+
+            <div class="lg:col-span-3 admin-card mt-4">
+                <h2 class="text-sm font-black uppercase mb-8 text-orange-500 flex items-center gap-3">
+                    <span class="w-2 h-2 bg-orange-500 rounded-full"></span> Manage Member Joins
+                </h2>
+                <div class="overflow-x-auto">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Program</th>
+                                <th>Status</th>
+                                <th class="text-center">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="memberApprovalBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        window.onload = () => {
+            updateStats();
+            renderLogs();
+            renderMemberApprovals();
+        };
+
+        // NEW: PREVIEW & ENCODE IMAGE (PAREHAS SA ADMIN)
+        function previewAndEncode(input) {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    document.getElementById('progImgData').value = e.target.result;
+                    document.getElementById('imagePreview').src = e.target.result;
+                    document.getElementById('imagePreview').style.display = 'block';
+                    document.getElementById('uploadText').style.display = 'none';
+                };
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        // 1. REQUEST PROGRAM LOGIC
+        function requestProgram() {
+            const title = document.getElementById('progTitle').value;
+            const img = document.getElementById('progImgData').value;
+            const desc = document.getElementById('progDesc').value;
+            const leader = JSON.parse(localStorage.getItem('ysp_current_user')) || { name: 'Chapter Leader' };
+
+            if(!title || !desc) return alert("Migo, kumpletoha ang Title ug Description!");
+
+            const pendingPrograms = JSON.parse(localStorage.getItem('ysp_pending_programs')) || [];
+            
+            const newRequest = {
+                id: 'REQ-' + Date.now(),
+                title: title,
+                image_url: img || 'https://via.placeholder.com/400',
+                description: desc,
+                requestedBy: leader.name,
+                status: 'Pending',
+                dateRequested: new Date().toLocaleDateString()
+            };
+
+            pendingPrograms.push(newRequest);
+            localStorage.setItem('ysp_pending_programs', JSON.stringify(pendingPrograms));
+
+            alert("✅ Request sent to Admin! Wait for approval.");
+            
+            // RESET FORM
+            document.getElementById('progTitle').value = '';
+            document.getElementById('progDesc').value = '';
+            document.getElementById('progImgData').value = '';
+            document.getElementById('imagePreview').style.display = 'none';
+            document.getElementById('uploadText').style.display = 'block';
+        }
+
+        // 2. MEMBER JOIN APPROVAL
+        function renderMemberApprovals() {
+            const apps = JSON.parse(localStorage.getItem('ysp_applications')) || [];
+            const tbody = document.getElementById('memberApprovalBody');
+            const pending = apps.filter(a => a.status === 'Pending');
+
+            if(pending.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="4" class="text-center py-8 text-slate-500 uppercase font-bold text-[10px]">No new applications.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = '';
+            pending.forEach(app => {
+                tbody.innerHTML += `
+                    <tr>
+                        <td class="font-bold italic">${app.name}</td>
+                        <td class="text-orange-500 font-black uppercase">${app.programTitle}</td>
+                        <td><span class="status-badge status-pending">Pending</span></td>
+                        <td class="flex justify-center gap-2">
+                            <button onclick="updateMemberStatus('${app.email}', '${app.programTitle}', 'Accepted')" class="bg-green-500 text-white px-4 py-2 rounded-lg text-[9px] font-black uppercase hover:scale-105 transition">Approve</button>
+                            <button onclick="updateMemberStatus('${app.email}', '${app.programTitle}', 'Rejected')" class="bg-red-500/10 text-red-500 px-4 py-2 rounded-lg text-[9px] font-black uppercase hover:bg-red-500 hover:text-white transition">Deny</button>
+                        </td>
+                    </tr>`;
+            });
+        }
+
+        function updateMemberStatus(email, title, newStatus) {
+            let apps = JSON.parse(localStorage.getItem('ysp_applications')) || [];
+            const idx = apps.findIndex(a => a.email === email && a.programTitle === title);
+            if(idx !== -1) {
+                apps[idx].status = newStatus;
+                localStorage.setItem('ysp_applications', JSON.stringify(apps));
+                alert("Status updated!");
+                renderMemberApprovals();
+            }
+        }
+
+        function updateStats() {
+            const users = JSON.parse(localStorage.getItem('ysp_users')) || [];
+            document.getElementById('memberCount').innerText = users.filter(u => u.role === 'member').length;
+        }
+
+        function renderLogs() {
+            const users = JSON.parse(localStorage.getItem('ysp_users')) || [];
+            const container = document.getElementById('logContainer');
+            const active = users.filter(u => u.lastLoginDate && u.lastLoginDate !== 'Never').reverse();
+            if(active.length === 0) return;
+            container.innerHTML = '';
+            active.forEach(u => {
+                container.innerHTML += `<div class="p-3 bg-white/5 rounded-xl border border-white/5"><span class="text-orange-500 font-bold">${u.name}</span> <span class="text-slate-500">logged in.</span></div>`;
+            });
+        }
+
+        function logout() { window.location.href = 'index.html'; }
+    </script>
+</body>
+</html>

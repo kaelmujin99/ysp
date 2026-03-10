@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Volunteer | YSP PH</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        body { 
+            font-family: 'Plus Jakarta Sans', sans-serif; 
+            background: #0f172a; 
+            color: white; 
+            display: flex; 
+            flex-direction: column; 
+            min-height: 100vh; 
+        }
+        .glass-nav { background: rgba(15, 23, 42, 0.9); backdrop-filter: blur(12px); border-bottom: 1px solid rgba(255,255,255,0.05); }
+        .vol-card { transition: all 0.5s; border: 1px solid rgba(255,255,255,0.05); background: #1e293b; position: relative; overflow: hidden; }
+        .vol-card:hover { border-color: #f97316; transform: translateY(-10px); background: #1e1b4b; }
+        
+        /* THE REVEAL EFFECT LOGIC */
+        .reveal { 
+            opacity: 0; 
+            transform: translateY(40px); 
+            transition: all 1s ease-out; 
+        }
+        .reveal.active { 
+            opacity: 1; 
+            transform: translateY(0); 
+        }
+
+        main { flex: 1; }
+    </style>
+</head>
+<body>
+    <nav class="fixed top-0 left-0 w-full z-[100] glass-nav">
+        <div class="max-w-7xl mx-auto px-6 h-20 flex justify-between items-center">
+            <a href="index.html" class="flex items-center gap-2">
+                <img src="https://drive.google.com/uc?id=1-cxHEtFgBIwkg49BQWi3qAEqJt2Nvius" class="h-8 md:h-10 brightness-200">
+                <h1 class="text-lg font-black italic uppercase tracking-tighter text-white">YSP <span class="text-orange-500">PH</span></h1>
+            </a>
+            <div class="hidden lg:flex items-center gap-8 uppercase text-[10px] font-black tracking-widest text-slate-400">
+                <a href="index.html" class="hover:text-white transition">Home</a>
+                <a href="programs.html" class="hover:text-white transition">Programs</a>
+                <a href="membership.html" class="hover:text-white transition">Membership</a>
+                <a href="volunteer.html" class="text-orange-500">Volunteer</a>
+                <a href="contact.html" class="hover:text-white transition">Contact</a>
+            </div>
+            <button class="lg:hidden text-2xl" onclick="document.getElementById('mobileMenu').classList.toggle('hidden')">☰</button>
+        </div>
+        <div id="mobileMenu" class="hidden lg:hidden bg-slate-900 p-6 flex flex-col gap-4 font-black uppercase text-[10px] tracking-widest text-center text-white">
+            <a href="index.html">Home</a>
+            <a href="programs.html">Programs</a>
+            <a href="volunteer.html" class="text-orange-500">Volunteer</a>
+        </div>
+    </nav>
+
+    <main class="pt-40 pb-20 reveal">
+        <section class="px-8 max-w-7xl mx-auto">
+            <div class="mb-16">
+                <h2 class="text-5xl md:text-7xl font-black italic uppercase text-white tracking-tighter">
+                    JOIN <span class="text-orange-500">VOLUNTEERS</span>
+                </h2>
+                <p class="text-slate-400 mt-4 max-w-xl font-medium">Be the change you want to see. Check out our upcoming community service and peace missions.</p>
+            </div>
+
+            <div id="volunteerGallery" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 md:gap-12">
+                <div class="col-span-full py-24 text-center border-2 border-dashed border-slate-800 rounded-[3rem]">
+                    <p class="text-slate-600 font-black uppercase tracking-[0.4em] text-[10px]">No active opportunities at the moment...</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <div id="main-footer"></div>
+
+    <script src="footer-loader.js"></script>
+    <script>
+        window.onload = () => {
+            // MO-TRIGGER SA REVEAL ANIMATION
+            document.querySelector('.reveal').classList.add('active');
+
+            const volData = JSON.parse(localStorage.getItem('ysp_volunteers')) || [];
+            const gallery = document.getElementById('volunteerGallery');
+            
+            if(volData.length > 0) {
+                gallery.innerHTML = volData.map(v => `
+                    <div class="vol-card rounded-[3.5rem] p-10 group">
+                        <div class="absolute top-0 right-0 bg-orange-500 text-white text-[8px] font-black px-6 py-2 uppercase tracking-widest rounded-bl-2xl">
+                            ${v.chapter || 'National'}
+                        </div>
+                        <span class="text-orange-500 font-black text-[9px] uppercase tracking-[0.3em] italic mb-4 block">${v.sdg || 'SDG Goal'}</span>
+                        <h4 class="text-2xl font-black uppercase italic mb-6 leading-tight group-hover:text-orange-500 transition-colors">${v.eventName}</h4>
+                        
+                        <div class="space-y-3 mb-10 text-[11px] font-bold text-slate-400 uppercase tracking-widest">
+                            <p class="flex items-center gap-2">📅 ${v.date}</p>
+                            <p class="flex items-center gap-2">👤 Lead: ${v.head}</p>
+                        </div>
+                        
+                        <a href="mailto:${v.contact}" class="block text-center bg-slate-800 text-white py-4 rounded-2xl font-black uppercase text-[10px] tracking-widest hover:bg-orange-500 transition-all duration-500">
+                            Apply to Help
+                        </a>
+                    </div>
+                `).join('');
+            }
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YSP Programs | Active Initiatives</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+    
+    <style>
+        html, body { height: 100%; margin: 0; }
+        body { 
+            font-family: 'Plus Jakarta Sans', sans-serif; 
+            background: #0f172a; 
+            color: white; 
+            display: flex; 
+            flex-direction: column; 
+            overflow-x: hidden;
+        }
+        
+        .glass-nav { background: rgba(15, 23, 42, 0.9); backdrop-filter: blur(12px); border-bottom: 1px solid rgba(255,255,255,0.05); }
+        
+        /* THE REVEAL EFFECT (PAREHA SA LANDING PAGE) */
+        .reveal { 
+            opacity: 0; 
+            transform: translateY(40px); 
+            transition: all 1s ease-out; 
+        }
+        .reveal.active { 
+            opacity: 1; 
+            transform: translateY(0); 
+        }
+
+        .program-card { 
+            transition: all 0.5s; 
+            border: 1px solid rgba(255,255,255,0.05); 
+            background: #1e293b; 
+        }
+        .program-card:hover { 
+            border-color: #f97316; 
+            transform: translateY(-10px); 
+            background: #1e1b4b; 
+        }
+        
+        main { flex: 1 0 auto; }
+        footer { flex-shrink: 0; }
+    </style>
+</head>
+<body>
+    <nav class="fixed top-0 left-0 w-full z-[100] glass-nav h-20 flex items-center px-8">
+        <div class="max-w-7xl mx-auto w-full flex justify-between items-center text-white">
+            <a href="index.html" class="flex items-center gap-3">
+                <img src="ysp.jpg" class="h-10 brightness-200">
+                <h1 class="text-xl font-black italic uppercase tracking-tighter">YSP <span class="text-orange-500">PH</span></h1>
+            </a>
+            <div class="hidden lg:flex items-center gap-8 uppercase text-[10px] font-black tracking-widest">
+                <a href="index.html" class="text-slate-500 hover:text-white transition">Home</a>
+                <a href="programs.html" class="text-orange-500">Programs</a>
+                <a href="membership.html" class="text-slate-400 hover:text-white transition">Membership</a>
+                <a href="volunteer.html" class="text-slate-400 hover:text-white transition">Volunteer</a>
+                <a href="contact.html" class="text-slate-400 hover:text-white transition">Contact</a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="pt-40 pb-20 reveal"> <section class="px-8 max-w-7xl mx-auto">
+            <div class="mb-16">
+                <h2 class="text-5xl md:text-7xl font-black italic uppercase text-white tracking-tighter">
+                    OUR <span class="text-orange-500">PROGRAMS</span>
+                </h2>
+                <p class="text-slate-400 mt-4 max-w-xl font-medium uppercase text-[10px] tracking-widest">
+                    Living for the sake of others • Active Initiatives
+                </p>
+            </div>
+
+            <div id="programGallery" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 md:gap-12">
+                <div class="col-span-full py-20 text-center border-2 border-dashed border-slate-800 rounded-[3rem]">
+                    <p class="text-slate-500 font-black uppercase tracking-[0.3em] text-xs italic">Awaiting Admin Updates...</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="bg-[#0f172a] text-white w-full border-t border-white/5">
+        <div class="max-w-7xl mx-auto px-8 py-16"> 
+            <div class="flex flex-col md:flex-row justify-between items-center pb-10 border-b border-white/5 gap-8 text-[10px] font-black uppercase tracking-widest">
+                <div class="flex items-center gap-3">
+                    <img src="ysp.jpg" class="h-6 brightness-200"> 
+                    <h1 class="italic tracking-tighter">YSP Philippines</h1>
+                </div>
+                <div class="flex gap-10 text-slate-500">
+                    <a href="index.html" class="hover:text-orange-500">Home</a>
+                    <a href="programs.html" class="text-orange-500">Programs</a>
+                    <a href="contact.html" class="hover:text-orange-500">Contact</a>
+                </div>
+            </div>
+            <p class="pt-8 text-center text-[9px] font-black uppercase tracking-[0.3em] text-slate-600">© 2026 YSP Philippines • Character Leadership</p>
+        </div>
+    </footer>
+
+    <script>
+        // KANI ANG MU-TRIGGER SA REVEAL EFFECT (PAREHA SA LANDING PAGE)
+        window.onload = () => {
+            // I-activate ang reveal animation
+            document.querySelector('.reveal').classList.add('active');
+
+            // I-load ang programs gikan sa LocalStorage
+            const progs = JSON.parse(localStorage.getItem('ysp_programs')) || [];
+            const gallery = document.getElementById('programGallery');
+            
+            if(progs.length > 0) {
+                gallery.innerHTML = progs.map(p => `
+                    <div class="program-card rounded-[4rem] p-8 md:p-10 cursor-pointer group">
+                        <div class="h-64 rounded-[3rem] overflow-hidden mb-8 border border-white/5">
+                            <img src="${p.image_url}" class="w-full h-full object-cover opacity-60 group-hover:opacity-100 transition duration-700">
+                        </div>
+                        <h4 class="text-2xl font-black uppercase italic mb-4 transition-colors group-hover:text-orange-500">${p.title}</h4>
+                        <p class="text-slate-400 text-sm leading-relaxed line-clamp-3">${p.description}</p>
+                    </div>
+                `).join('');
+            }
+        };
+    </script>
+</body>
+</html>

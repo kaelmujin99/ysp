@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Signup | YSP Philippines</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { 
+            background: radial-gradient(#f97316 0.5px, transparent 0.5px), radial-gradient(#f97316 0.5px, #ffffff 0.5px);
+            background-size: 20px 20px; background-attachment: fixed;
+        }
+        .glass { background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(15px); border-radius: 2.5rem; }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-6">
+    <div class="glass max-w-lg w-full p-10 shadow-2xl border border-white">
+        <div class="text-center mb-8">
+            <h2 class="text-3xl font-black text-orange-600 italic">YSP SIGNUP</h2>
+            <p class="text-slate-500 text-sm font-semibold">Create your account to access the portal</p>
+        </div>
+
+        <form id="signupForm" class="space-y-4">
+            <div class="space-y-1">
+                <label class="text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">Full Name</label>
+                <input type="text" id="fullName" placeholder="Juan Dela Cruz" required 
+                    class="w-full px-5 py-3 bg-white/50 border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-orange-500 transition">
+            </div>
+
+            <div class="space-y-1">
+                <label class="text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">Email Address</label>
+                <input type="email" id="email" placeholder="juan@email.com" required 
+                    class="w-full px-5 py-3 bg-white/50 border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-orange-500 transition">
+            </div>
+            
+            <div class="space-y-1">
+                <label class="text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">Select Your Role</label>
+                <select id="role" class="w-full px-5 py-3 bg-white/50 border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-orange-500 transition">
+                    <option value="member">Volunteer (Member)</option>
+                    <option value="leader">Chapter Leader (Officer)</option>
+                    <option value="admin">System Admin</option>
+                </select>
+            </div>
+
+            <button type="submit" class="w-full bg-slate-900 text-white py-4 rounded-xl font-bold hover:bg-orange-600 transition shadow-lg mt-4">
+                Register Account
+            </button>
+        </form>
+
+        <p class="text-center mt-6 text-sm text-slate-500">
+            Already registered? <a href="login.html" class="text-orange-600 font-bold hover:underline">Login here</a>
+        </p>
+    </div>
+
+    <script type="module">
+        import { db } from "./firebase-config.js";
+        import { collection, addDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+        document.getElementById('signupForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const fullName = document.getElementById('fullName').value;
+            const email = document.getElementById('email').value;
+            const role = document.getElementById('role').value;
+
+            try {
+                // I-save ang user info sa Firestore database
+                await addDoc(collection(db, "users"), {
+                    name: fullName,
+                    email: email,
+                    role: role,
+                    status: "active",
+                    createdAt: new Date()
+                });
+
+                alert("Account created successfully! Please login.");
+                window.location.href = "login.html";
+            } catch (err) {
+                alert("Error: " + err.message);
+            }
+        });
+    </script>
+</body>
+</html>

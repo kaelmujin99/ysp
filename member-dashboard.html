@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Member Dashboard | YSP</title>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background: #fafafa; color: #0f172a; min-height: 100vh; overflow-x: hidden; }
+        .glass-card { background: rgba(255, 255, 255, 0.8); backdrop-filter: blur(12px); border: 1px solid rgba(0,0,0,0.05); }
+        .sidebar-link { cursor: pointer; transition: 0.3s; }
+        .sidebar-link:hover { background: rgba(249, 115, 22, 0.1); color: #f97316; }
+        .active-link { background: #0f172a !important; color: white !important; }
+        .orb { position: fixed; width: 500px; height: 500px; border-radius: 50%; filter: blur(80px); z-index: -1; opacity: 0.1; }
+        .orb-1 { background: #f97316; top: -10%; right: -10%; }
+        .orb-2 { background: #0f172a; bottom: -10%; left: -10%; }
+        .id-card-glow { box-shadow: 0 25px 50px -12px rgba(249, 115, 22, 0.4); }
+        .hidden { display: none; }
+    </style>
+</head>
+<body class="bg-slate-50">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+
+    <div class="flex min-h-screen">
+        <aside class="w-64 glass-card border-r hidden md:flex flex-col p-6 fixed h-full z-50">
+            <div class="flex items-center gap-3 mb-12">
+                <img src="ysp.jpg" class="h-8 rounded-lg shadow-sm" onerror="this.src='https://via.placeholder.com/30'">
+                <h1 class="font-black italic uppercase tracking-tighter text-xl">YSP</h1>
+            </div>
+            <nav class="space-y-2 flex-1">
+                <div onclick="showSection('home')" id="link-home" class="sidebar-link active-link flex items-center gap-3 p-4 rounded-2xl font-bold text-[11px] uppercase tracking-widest transition">Dashboard</div>
+                <div onclick="showSection('programs')" id="link-programs" class="sidebar-link flex items-center gap-3 p-4 rounded-2xl font-bold text-[11px] uppercase tracking-widest text-slate-400 transition">Programs</div>
+                <div onclick="showSection('profile')" id="link-profile" class="sidebar-link flex items-center gap-3 p-4 rounded-2xl font-bold text-[11px] uppercase tracking-widest text-slate-400 transition">My Profile</div>
+                <div onclick="openIDModal()" class="sidebar-link flex items-center gap-3 p-4 rounded-2xl font-bold text-[11px] uppercase tracking-widest text-orange-500 hover:bg-orange-50 transition border border-dashed border-orange-200 mt-4">View My ID</div>
+            </nav>
+            <button onclick="logout()" class="mt-auto flex items-center gap-3 p-4 rounded-2xl font-bold text-[11px] uppercase tracking-widest text-red-500 hover:bg-red-50 transition">Logout</button>
+        </aside>
+
+        <main class="flex-1 md:ml-64 p-8 md:p-12">
+            <header class="flex justify-between items-center mb-12">
+                <div>
+                    <h2 class="text-[10px] font-black uppercase tracking-[0.4em] text-orange-500 mb-2 italic">Member Portal</h2>
+                    <h1 class="text-3xl font-black text-slate-900 tracking-tighter uppercase">Kumusta, <span id="user-name" class="italic text-orange-500">---</span>!</h1>
+                </div>
+                <div class="flex items-center gap-4">
+                    <div id="user-initial" class="h-12 w-12 rounded-2xl bg-[#0f172a] flex items-center justify-center text-white font-black text-xl border-4 border-white shadow-xl italic">?</div>
+                </div>
+            </header>
+
+            <div id="section-home" class="content-section">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12 text-center md:text-left">
+                    <div class="glass-card p-8 rounded-[2.5rem] border border-white">
+                        <p class="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-4">Status</p>
+                        <h3 id="membership-status" class="text-xl font-black text-orange-500 uppercase italic">Checking...</h3>
+                    </div>
+                    <div class="glass-card p-8 rounded-[2.5rem] border border-white">
+                        <p class="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-4">Activities</p>
+                        <h3 id="joined-count" class="text-xl font-black text-slate-900 uppercase italic">0 Joined</h3>
+                    </div>
+                    <div onclick="openIDModal()" class="glass-card p-8 rounded-[2.5rem] border-2 border-dashed border-orange-200 cursor-pointer hover:border-orange-500 transition-all group">
+                        <p class="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-4 group-hover:text-orange-500">ID Number</p>
+                        <h3 id="user-id-number" class="text-xl font-black text-slate-900 uppercase italic group-hover:text-orange-600">...</h3>
+                    </div>
+                </div>
+
+                <div class="glass-card p-8 rounded-[2.5rem] border border-white">
+                    <h2 class="text-xs font-black uppercase tracking-widest text-slate-400 mb-6">Application History</h2>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left">
+                            <tbody id="app-history-body" class="text-sm"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div id="section-programs" class="content-section hidden">
+                <h2 class="text-2xl font-black uppercase italic mb-8">Open <span class="text-orange-500">Programs</span></h2>
+                <div id="programs-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+            </div>
+
+            <div id="section-profile" class="content-section hidden">
+                <div class="glass-card p-10 rounded-[3rem] max-w-2xl border border-white">
+                    <h2 class="text-2xl font-black uppercase mb-8 italic">Profile <span class="text-orange-500">Details</span></h2>
+                    <div class="space-y-6">
+                        <div><label class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Name</label><p id="profile-name" class="text-lg font-bold text-slate-900 uppercase">---</p></div>
+                        <div><label class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Email</label><p id="profile-email" class="text-lg font-bold text-slate-900">---</p></div>
+                        <div><label class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Role</label><p id="profile-role" class="text-lg font-bold text-orange-500 uppercase italic">---</p></div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div id="id-modal" class="fixed inset-0 bg-slate-900/80 backdrop-blur-xl z-[100] hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-[3rem] w-full max-w-sm overflow-hidden relative id-card-glow border border-white/20 shadow-2xl">
+            <button onclick="closeIDModal()" class="absolute top-6 right-6 text-slate-400 hover:text-slate-900 font-bold z-10 text-xl">✕</button>
+            <div class="bg-[#0f172a] p-10 text-center text-white relative">
+                <img src="ysp.jpg" class="h-14 mx-auto mb-4 rounded-xl shadow-lg border border-white/10" onerror="this.src='https://via.placeholder.com/50'">
+                <h4 class="text-[9px] font-black uppercase tracking-[0.4em] text-orange-500">Youth and Students for Peace</h4>
+                <div class="mt-8 h-28 w-28 bg-slate-800 rounded-[2rem] mx-auto border-4 border-orange-500 flex items-center justify-center text-4xl font-black italic shadow-inner" id="id-initial">?</div>
+            </div>
+            <div class="p-10 text-center">
+                <h2 id="id-name" class="text-3xl font-black uppercase tracking-tighter text-slate-900 leading-none mb-2">---</h2>
+                <p id="id-role" class="text-[10px] font-black uppercase tracking-[0.2em] text-orange-500 mb-8 italic">Official Member</p>
+                <div id="qrcode" class="flex justify-center mb-8 p-4 bg-slate-50 rounded-[2rem] border border-slate-100 shadow-inner"></div>
+                <div class="space-y-1">
+                    <p class="text-[9px] font-black text-slate-400 uppercase tracking-widest">Membership ID</p>
+                    <p id="id-number" class="text-lg font-black text-slate-900 italic tracking-widest">YSP-00000</p>
+                </div>
+            </div>
+            <div class="bg-orange-500 h-3 w-full"></div>
+        </div>
+    </div>
+
+    <script>
+        const SUPABASE_URL = 'https://kbluxpqsbvwlgxvqemlw.supabase.co';
+        const SUPABASE_KEY = 'sb_publishable_g5QhE40LzsFQspTN7jSIIw_wy62ZnRN';
+        const _supabase = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+        let currentUser = JSON.parse(localStorage.getItem('ysp_current_user'));
+        let qrcodeGenerated = false;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            if (!currentUser) { window.location.href = 'index.html'; return; }
+            initDashboard();
+            fetchApplicationStatus();
+        });
+
+        async function initDashboard() {
+            // Update Dashboard UI
+            const shortName = currentUser.name.split(' ')[0];
+            document.getElementById('user-name').innerText = shortName;
+            document.getElementById('user-initial').innerText = currentUser.name.charAt(0).toUpperCase();
+            
+            // Profile & Modal
+            document.getElementById('profile-name').innerText = currentUser.name;
+            document.getElementById('profile-email').innerText = currentUser.email;
+            document.getElementById('profile-role').innerText = currentUser.role;
+            document.getElementById('id-name').innerText = currentUser.name;
+            document.getElementById('id-initial').innerText = currentUser.name.charAt(0).toUpperCase();
+            document.getElementById('id-role').innerText = currentUser.role.toUpperCase();
+
+            // ID Number Logic
+            const { count } = await _supabase.from('users').select('*', { count: 'exact', head: true });
+            const fullID = "YSP-" + String(count || 0).padStart(5, '0');
+            document.getElementById('user-id-number').innerText = fullID;
+            document.getElementById('id-number').innerText = fullID;
+
+            // QR Code Logic: Automatic Link Detection
+            if(!qrcodeGenerated) {
+                const currentUrl = window.location.origin;
+                new QRCode(document.getElementById("qrcode"), {
+                    text: `${currentUrl}/verify.html?id=${fullID}&name=${encodeURIComponent(currentUser.name)}`,
+                    width: 140, height: 140,
+                    colorDark : "#0f172a", colorLight : "#ffffff",
+                    correctLevel : QRCode.CorrectLevel.H
+                });
+                qrcodeGenerated = true;
+            }
+        }
+
+        async function fetchApplicationStatus() {
+            const { data: apps } = await _supabase.from('applications').select('*').eq('user_id', currentUser.id).order('created_at', { ascending: false });
+            if (!apps) return;
+
+            document.getElementById('joined-count').innerText = `${apps.length} Joined`;
+            const statusEl = document.getElementById('membership-status');
+            const historyBody = document.getElementById('app-history-body');
+
+            if (apps.length > 0) {
+                const latest = apps[0];
+                statusEl.innerText = latest.status;
+                statusEl.className = latest.status === 'Approved' ? "text-xl font-black text-green-500 uppercase italic" : (latest.status === 'Rejected' ? "text-xl font-black text-red-500 uppercase italic" : "text-xl font-black text-orange-500 uppercase italic");
+                
+                historyBody.innerHTML = apps.map(app => `
+                    <tr class="border-b border-slate-50 italic">
+                        <td class="py-4 font-bold text-slate-700 uppercase tracking-tight">${app.program_title}</td>
+                        <td class="py-4 font-black uppercase text-[10px] text-right ${app.status === 'Approved' ? 'text-green-500' : 'text-orange-500'}">${app.status}</td>
+                    </tr>
+                `).join('');
+            } else {
+                statusEl.innerText = "No Activity";
+                historyBody.innerHTML = '<tr><td class="py-4 text-slate-400 italic">No applications yet.</td></tr>';
+            }
+        }
+
+        async function loadProgramsFromSupabase() {
+            const container = document.getElementById('programs-list');
+            container.innerHTML = '<p class="italic text-slate-400">Loading...</p>';
+            const { data: programs } = await _supabase.from('programs').select('*').eq('status', 'Open');
+            
+            container.innerHTML = programs.length ? programs.map(p => `
+                <div class="glass-card p-6 rounded-[2.5rem] border border-white hover:scale-105 transition duration-500 shadow-sm">
+                    <h3 class="font-black uppercase text-slate-900 mb-6 italic tracking-tight">${p.title}</h3>
+                    <button onclick="join('${p.id}', '${p.title.replace(/'/g, "\\'")}')" class="w-full py-4 bg-orange-500 text-white rounded-2xl font-black text-[10px] uppercase tracking-widest shadow-lg">Join Program</button>
+                </div>
+            `).join('') : '<p class="text-slate-400 italic">No programs available.</p>';
+        }
+
+        async function join(id, title) {
+            if(!confirm(`Apply for ${title}?`)) return;
+            const { error } = await _supabase.from('applications').insert([{ program_id: id, user_id: currentUser.id, member_name: currentUser.name, program_title: title }]);
+            if(!error) { alert("Sent!"); fetchApplicationStatus(); }
+        }
+
+        function showSection(id) {
+            document.querySelectorAll('.content-section').forEach(s => s.classList.add('hidden'));
+            document.getElementById('section-' + id).classList.remove('hidden');
+            document.querySelectorAll('.sidebar-link').forEach(l => l.classList.remove('active-link'));
+            document.getElementById('link-' + id).classList.add('active-link');
+            if(id === 'programs') loadProgramsFromSupabase();
+        }
+
+        function openIDModal() { document.getElementById('id-modal').classList.remove('hidden'); }
+        function closeIDModal() { document.getElementById('id-modal').classList.add('hidden'); }
+        function logout() { localStorage.removeItem('ysp_current_user'); window.location.href = 'index.html'; }
+    </script>
+</body>
+</html>
